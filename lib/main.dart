@@ -45,7 +45,6 @@ class AsepriteUpdater extends HookWidget {
     return MaterialApp.router(
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      title: "Flutter Demo",
       debugShowCheckedModeBanner: false,
       theme: theme ?? updaterTheme(),
       routerConfig: router.config(),
