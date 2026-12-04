@@ -119,7 +119,7 @@ abstract class AppLocalizations {
   /// No description provided for @open.
   ///
   /// In en, this message translates to:
-  /// **'Open'**
+  /// **'Open Aseprite'**
   String get open;
 
   /// No description provided for @back.

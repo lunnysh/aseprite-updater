@@ -7,15 +7,14 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 
 import "package:aseprite_updater/core/extensions/extensions.dart";
 import "package:aseprite_updater/core/functions/functions.dart";
-import "package:aseprite_updater/core/logger.dart";
-import "package:aseprite_updater/core/providers/providers.dart";
+import "package:aseprite_updater/core/hooks/hooks.dart";
 import "package:aseprite_updater/core/theme/theme.dart";
 import "package:aseprite_updater/features/build/providers/providers.dart";
 import "package:aseprite_updater/features/build/models/models.dart";
 
 import "build_operation_progress.dart";
 
-class BuildProgress extends ConsumerWidget {
+class BuildProgress extends HookConsumerWidget {
   final BuildStatus status;
   final VoidCallback onBack;
   final Future<void> Function(Directory) launcher;
@@ -47,19 +46,7 @@ class BuildProgress extends ConsumerWidget {
       ),
     );
 
-    Future<void> launch() async {
-      try {
-        final installation = ref.read(pathsProvider).installation;
-
-        await launcher(installation);
-      } catch (error, stackTrace) {
-        logger.e("Failed to launch Aseprite", error: error, stackTrace: stackTrace);
-
-        if (!context.mounted) return;
-
-        NesSnackbar.show(context, text: l10n.aseprite_launch_failed, type: .error);
-      }
-    }
+    final launch = useLaunchAseprite(ref, launcher: launcher);
 
     return Padding(
       padding: .all(theme.spacing.lg),

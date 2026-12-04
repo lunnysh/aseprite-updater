@@ -22,7 +22,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get update => 'Update';
 
   @override
-  String get open => 'Open';
+  String get open => 'Open Aseprite';
 
   @override
   String get back => 'Go back';

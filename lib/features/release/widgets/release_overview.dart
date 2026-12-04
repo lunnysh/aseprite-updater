@@ -1,34 +1,42 @@
+import "dart:io";
+
 import "package:flutter/material.dart";
-import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nes_ui/nes_ui.dart";
 
+import "package:hooks_riverpod/hooks_riverpod.dart";
+
 import "package:aseprite_updater/core/extensions/extensions.dart";
+import "package:aseprite_updater/core/functions/functions.dart";
+import "package:aseprite_updater/core/hooks/hooks.dart";
 import "package:aseprite_updater/core/theme/theme.dart";
 import "package:aseprite_updater/features/release/providers/providers.dart";
 
 import "release_modal.dart";
 
-class ReleaseOverview extends ConsumerWidget {
+class ReleaseOverview extends HookConsumerWidget {
   final ValueChanged<String> onUpdate;
+  final Future<void> Function(Directory) launcher;
 
-  const new({required this.onUpdate, super.key});
+  const new({required this.onUpdate, this.launcher = launchAseprite, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final releases = ref.watch(releasesProvider);
 
-    final spacing = Theme.of(context).spacing;
+    final theme = Theme.of(context);
     final l10n = context.l10n;
 
+    final launch = useLaunchAseprite(ref, launcher: launcher);
+
     return switch (releases) {
-      AsyncData(:final value) when value.current != null => Column(
-        spacing: spacing.lg,
+      AsyncData(:final value) when value.current != value.latest.tagName => Column(
+        spacing: theme.spacing.lg,
         mainAxisAlignment: .center,
         children: [
           NesIcon(iconData: NesIcons.download, size: const .square(64)),
           Text("${l10n.aseprite} ${value.current}"),
           Row(
-            spacing: spacing.lg,
+            spacing: theme.spacing.lg,
             mainAxisAlignment: .center,
             children: [
               NesButton.text(
@@ -49,13 +57,38 @@ class ReleaseOverview extends ConsumerWidget {
           ),
         ],
       ),
+      AsyncData(:final value) when value.current == value.latest.tagName => Column(
+        mainAxisAlignment: .center,
+        spacing: theme.spacing.lg,
+        children: [
+          NesIcon(iconData: NesIcons.penguin, size: const .square(64)),
+          Column(
+            mainAxisAlignment: .center,
+            children: [
+              Text(l10n.aseprite, style: theme.textTheme.headlineLarge),
+              SizedBox(height: theme.spacing.sm),
+              NesContainer(
+                backgroundColor: theme.palette.error,
+                borderColor: theme.palette.error,
+                padding: .symmetric(horizontal: theme.spacing.sm, vertical: theme.spacing.xs),
+                child: Text(
+                  value.current!,
+                  style: TextStyle(color: theme.palette.lightLabel, fontSize: 10),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: theme.spacing.lg),
+          NesButton.text(type: .primary, text: l10n.open, onPressed: launch),
+        ],
+      ),
       AsyncData(:final value) => Column(
         mainAxisAlignment: .center,
-        spacing: spacing.lg,
+        spacing: theme.spacing.lg,
         children: [
           NesIcon(iconData: NesIcons.moon, size: const .square(64)),
           Text(l10n.build_start_message),
-          SizedBox(height: spacing.lg),
+          SizedBox(height: theme.spacing.lg),
           NesButton.text(
             type: .primary,
             text: l10n.build_start,
